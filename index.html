@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Minería — Sistema de Gestión para Contratistas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ore: #D4840A;
+    --ore-light: #F5A623;
+    --ore-glow: rgba(212,132,10,0.25);
+    --rock: #0E1117;
+    --stone: #161C26;
+    --slate: #1E2736;
+    --steel: #2A3447;
+    --iron: #3D4F66;
+    --silver: #8FA5C0;
+    --snow: #E8EFF8;
+    --white: #FFFFFF;
+    --danger: #E53E3E;
+    --success: #38A169;
+    --info: #3182CE;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--rock);
+    color: var(--snow);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: rgba(14,17,23,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(212,132,10,0.15);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 3px;
+    color: var(--ore-light);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .nav-logo svg { width: 28px; height: 28px; }
+
+  .nav-links {
+    display: flex; gap: 32px; list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--silver);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    transition: color .2s;
+  }
+
+  .nav-links a:hover { color: var(--ore-light); }
+
+  .nav-cta {
+    background: var(--ore);
+    color: var(--white);
+    border: none;
+    padding: 8px 24px;
+    border-radius: 4px;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+  }
+
+  .nav-cta:hover { background: var(--ore-light); transform: translateY(-1px); }
+
+  /* ─── SECTIONS ─── */
+  section {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ─── HERO ─── */
+  #hero {
+    background: var(--rock);
+    padding: 120px 80px 80px;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    color: var(--ore);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp .8s .3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 8vw, 7rem);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp .8s .5s forwards;
+  }
+
+  .hero-title span {
+    color: var(--ore-light);
+    display: block;
+  }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--silver);
+    font-weight: 400;
+    line-height: 1.7;
+    max-width: 480px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp .8s .7s forwards;
+  }
+
+  .hero-btns {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp .8s .9s forwards;
+  }
+
+  .btn-primary {
+    background: var(--ore);
+    color: white;
+    border: none;
+    padding: 14px 36px;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+  }
+
+  .btn-primary:hover { background: var(--ore-light); transform: translateY(-2px); box-shadow: 0 8px 30px var(--ore-glow); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--silver);
+    border: 1px solid var(--iron);
+    padding: 14px 36px;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .btn-outline:hover { border-color: var(--ore); color: var(--ore-light); }
+
+  /* Hero right side — screen mockup */
+  .hero-screen {
+    position: relative;
+    opacity: 0;
+    animation: fadeLeft .9s .4s forwards;
+  }
+
+  .screen-wrap {
+    background: var(--slate);
+    border-radius: 12px;
+    border: 1px solid var(--steel);
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 60px var(--ore-glow);
+  }
+
+  .screen-bar {
+    background: var(--stone);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--steel);
+  }
+
+  .screen-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .d1 { background: #FF5F57; }
+  .d2 { background: #FEBC2E; }
+  .d3 { background: #28C840; }
+
+  .screen-url {
+    flex: 1; background: var(--slate); border-radius: 4px;
+    padding: 4px 12px; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--silver); margin-left: 8px;
+  }
+
+  .screen-content {
+    padding: 24px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+
+  .mini-stat {
+    background: var(--stone);
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid var(--steel);
+    transition: border-color .3s;
+  }
+
+  .mini-stat:hover { border-color: var(--ore); }
+
+  .mini-stat-icon {
+    width: 32px; height: 32px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; margin-bottom: 8px;
+  }
+
+  .mini-stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem; color: var(--white);
+    line-height: 1;
+  }
+
+  .mini-stat-lbl { font-size: 0.72rem; color: var(--silver); margin-top: 2px; letter-spacing: 0.5px; }
+
+  .screen-table {
+    background: var(--stone);
+    border-radius: 8px;
+    border: 1px solid var(--steel);
+    overflow: hidden;
+    grid-column: 1 / -1;
+  }
+
+  .screen-table-head {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 10px 16px;
+    background: var(--slate);
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 1px;
+    color: var(--silver); text-transform: uppercase;
+  }
+
+  .screen-table-row {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 10px 16px;
+    border-top: 1px solid var(--steel);
+    font-size: 0.72rem; color: var(--silver);
+    align-items: center;
+  }
+
+  .row-name { color: var(--snow); font-weight: 600; }
+
+  .badge-ok { background: rgba(56,161,105,0.2); color: #68D391; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; }
+  .badge-warn { background: rgba(236,153,75,0.2); color: #F6AD55; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; }
+  .badge-err { background: rgba(229,62,62,0.2); color: #FC8181; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; }
+
+  /* ─── PROBLEM ─── */
+  #problema {
+    background: var(--stone);
+    padding: 100px 80px;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 4px; color: var(--ore);
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    letter-spacing: 2px;
+    line-height: 0.95;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+
+  .section-sub {
+    font-size: 1.05rem;
+    color: var(--silver);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 64px;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .pain-card {
+    background: var(--slate);
+    border: 1px solid var(--steel);
+    border-radius: 10px;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .3s, border-color .3s, box-shadow .3s;
+  }
+
+  .pain-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--danger);
+  }
+
+  .pain-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(229,62,62,0.4);
+    box-shadow: 0 20px 50px rgba(229,62,62,0.1);
+  }
+
+  .pain-icon { font-size: 2rem; margin-bottom: 20px; }
+
+  .pain-title {
+    font-family: 'Barlow', sans-serif;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--white); margin-bottom: 12px;
+  }
+
+  .pain-desc { font-size: 0.9rem; color: var(--silver); line-height: 1.6; }
+
+  /* ─── SOLUTION / MODULES ─── */
+  #modulos {
+    background: var(--rock);
+    padding: 100px 80px;
+  }
+
+  .modules-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 72px;
+  }
+
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .module-card {
+    background: var(--slate);
+    border: 1px solid var(--steel);
+    border-radius: 12px;
+    padding: 36px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .3s, border-color .3s, box-shadow .3s;
+    cursor: default;
+  }
+
+  .module-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--ore), var(--ore-light));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .4s;
+  }
+
+  .module-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--ore-glow);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.4), 0 0 40px var(--ore-glow);
+  }
+
+  .module-card:hover::after { transform: scaleX(1); }
+
+  .module-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: rgba(255,255,255,0.04);
+    position: absolute; top: 16px; right: 20px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .module-icon-wrap {
+    width: 52px; height: 52px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+  }
+
+  .ic-amber { background: rgba(212,132,10,0.15); color: var(--ore-light); }
+  .ic-blue  { background: rgba(49,130,206,0.15); color: #63B3ED; }
+  .ic-green { background: rgba(56,161,105,0.15); color: #68D391; }
+  .ic-purple{ background: rgba(128,90,213,0.15); color: #B794F4; }
+  .ic-red   { background: rgba(229,62,62,0.15);  color: #FC8181; }
+  .ic-teal  { background: rgba(49,151,149,0.15); color: #81E6D9; }
+
+  .module-title {
+    font-size: 1.15rem; font-weight: 700;
+    color: var(--white); margin-bottom: 10px;
+  }
+
+  .module-desc {
+    font-size: 0.875rem; color: var(--silver); line-height: 1.6; margin-bottom: 20px;
+  }
+
+  .module-tags {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+
+  .tag {
+    background: var(--steel);
+    color: var(--silver);
+    font-size: 0.7rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── QR FEATURE ─── */
+  #qr-feature {
+    background: var(--stone);
+    padding: 100px 80px;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .feature-list {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 20px;
+    margin-top: 32px;
+  }
+
+  .feature-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 20px;
+    background: var(--slate);
+    border-radius: 10px;
+    border: 1px solid var(--steel);
+    transition: border-color .2s;
+  }
+
+  .feature-item:hover { border-color: var(--ore); }
+
+  .feature-check {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: rgba(56,161,105,0.15);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; color: #68D391;
+  }
+
+  .feature-text strong { display: block; font-size: 0.95rem; color: var(--white); margin-bottom: 4px; }
+  .feature-text span { font-size: 0.85rem; color: var(--silver); line-height: 1.5; }
+
+  /* QR phone mockup */
+  .phone-mockup {
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+
+  .phone-shell {
+    width: 260px;
+    background: var(--slate);
+    border-radius: 28px;
+    border: 2px solid var(--steel);
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 40px var(--ore-glow);
+    padding: 12px;
+  }
+
+  .phone-inner {
+    background: var(--stone);
+    border-radius: 20px;
+    overflow: hidden;
+    min-height: 480px;
+  }
+
+  .phone-header {
+    background: linear-gradient(135deg, #0E1117 0%, #1E2736 100%);
+    padding: 24px 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--steel);
+  }
+
+  .phone-avatar {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--ore), var(--ore-light));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem; color: white;
+    margin: 0 auto 10px;
+    border: 3px solid var(--ore);
+  }
+
+  .phone-name { font-weight: 700; color: var(--white); font-size: 0.95rem; }
+  .phone-role { font-size: 0.72rem; color: var(--silver); margin-top: 2px; }
+
+  .phone-sections { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+  .phone-section {
+    background: var(--slate);
+    border-radius: 10px;
+    border: 1px solid var(--steel);
+    overflow: hidden;
+  }
+
+  .phone-section-head {
+    padding: 8px 12px;
+    background: rgba(212,132,10,0.1);
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 1px;
+    color: var(--ore-light); text-transform: uppercase;
+    border-bottom: 1px solid var(--steel);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .phone-section-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+
+  .phone-cert {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.68rem; color: var(--silver);
+    padding: 4px 0;
+    border-bottom: 1px solid var(--steel);
+  }
+
+  .phone-cert:last-child { border-bottom: none; }
+  .phone-cert-name { color: var(--snow); font-weight: 500; }
+
+  .qr-code-visual {
+    width: 100px; height: 100px;
+    background: white;
+    border-radius: 8px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(7,1fr);
+    grid-template-rows: repeat(7,1fr);
+    gap: 2px;
+  }
+
+  .qr-cell { background: #111; border-radius: 1px; }
+  .qr-white { background: white; }
+
+  /* ─── STATS ─── */
+  #stats {
+    background: var(--rock);
+    padding: 100px 80px;
+    position: relative;
+  }
+
+  #stats::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(212,132,10,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .stats-inner {
+    max-width: 1200px; margin: 0 auto; text-align: center;
+  }
+
+  .big-stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 40px;
+    margin-top: 64px;
+  }
+
+  .big-stat {
+    position: relative;
+    padding: 40px 24px;
+    background: var(--slate);
+    border: 1px solid var(--steel);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform .3s, box-shadow .3s;
+  }
+
+  .big-stat:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3), 0 0 30px var(--ore-glow);
+  }
+
+  .big-stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4.5rem;
+    color: var(--ore-light);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .big-stat-lbl {
+    font-size: 0.85rem; font-weight: 600; color: var(--silver); letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  .big-stat-sub {
+    font-size: 0.78rem; color: var(--iron); margin-top: 6px;
+  }
+
+  /* ─── PRICING ─── */
+  #pricing {
+    background: var(--stone);
+    padding: 100px 80px;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 24px;
+    max-width: 1100px;
+    margin: 64px auto 0;
+  }
+
+  .price-card {
+    background: var(--slate);
+    border: 1px solid var(--steel);
+    border-radius: 14px;
+    padding: 40px 32px;
+    transition: transform .3s, box-shadow .3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .price-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+  }
+
+  .price-card.featured {
+    border-color: var(--ore);
+    background: linear-gradient(160deg, var(--slate) 0%, rgba(212,132,10,0.06) 100%);
+    box-shadow: 0 0 60px var(--ore-glow);
+  }
+
+  .featured-badge {
+    position: absolute; top: 20px; right: 20px;
+    background: var(--ore);
+    color: white;
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .price-plan {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--ore); margin-bottom: 16px;
+  }
+
+  .price-amount {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .price-period { font-size: 0.85rem; color: var(--silver); margin-bottom: 32px; }
+
+  .price-features {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .price-features li {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 0.875rem; color: var(--silver); line-height: 1.4;
+  }
+
+  .price-features li::before {
+    content: '✓';
+    color: var(--ore-light);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .price-features li.locked {
+    opacity: 0.4;
+  }
+
+  .price-features li.locked::before { content: '—'; color: var(--iron); }
+
+  .price-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 6px;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .price-btn-outline {
+    background: transparent;
+    border: 1px solid var(--iron);
+    color: var(--silver);
+  }
+
+  .price-btn-outline:hover { border-color: var(--ore); color: var(--ore-light); }
+
+  .price-btn-solid {
+    background: var(--ore);
+    border: none;
+    color: white;
+  }
+
+  .price-btn-solid:hover { background: var(--ore-light); box-shadow: 0 6px 20px var(--ore-glow); }
+
+  /* ─── COMPLIANCE ─── */
+  #compliance {
+    background: var(--rock);
+    padding: 100px 80px;
+  }
+
+  .compliance-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+
+  .compliance-list {
+    display: flex; flex-direction: column; gap: 16px; margin-top: 32px;
+  }
+
+  .compliance-item {
+    display: flex; gap: 16px; align-items: center;
+    padding: 16px 20px;
+    background: var(--slate);
+    border-radius: 8px;
+    border-left: 3px solid var(--ore);
+    transition: transform .2s;
+  }
+
+  .compliance-item:hover { transform: translateX(6px); }
+
+  .compliance-icon { font-size: 1.5rem; }
+  .compliance-text { font-size: 0.9rem; color: var(--silver); line-height: 1.4; }
+  .compliance-text strong { color: var(--white); display: block; margin-bottom: 2px; }
+
+  /* Alert dashboard */
+  .alert-dashboard {
+    background: var(--slate);
+    border: 1px solid var(--steel);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .alert-dash-head {
+    background: var(--stone);
+    padding: 16px 20px;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;
+    color: var(--ore); text-transform: uppercase;
+    border-bottom: 1px solid var(--steel);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .alert-dash-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+  .alert-row {
+    display: flex; gap: 12px; align-items: center;
+    padding: 12px 16px;
+    background: var(--stone);
+    border-radius: 8px;
+    border: 1px solid var(--steel);
+    font-size: 0.82rem;
+    transition: border-color .2s;
+  }
+
+  .alert-row:hover { border-color: var(--ore); }
+
+  .alert-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  .alert-content { flex: 1; color: var(--snow); }
+  .alert-sub { font-size: 0.72rem; color: var(--silver); margin-top: 1px; }
+  .alert-days { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
+
+  /* ─── CTA ─── */
+  #cta {
+    background: linear-gradient(160deg, var(--rock) 0%, #1A0F02 50%, var(--rock) 100%);
+    padding: 120px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #cta::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 100%, rgba(212,132,10,0.18) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .cta-inner { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    letter-spacing: 3px;
+    color: var(--white);
+    margin-bottom: 24px;
+    line-height: 0.95;
+  }
+
+  .cta-title span { color: var(--ore-light); }
+
+  .cta-sub {
+    font-size: 1.1rem;
+    color: var(--silver);
+    margin-bottom: 48px;
+    line-height: 1.7;
+  }
+
+  .cta-btns { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+
+  .contact-grid {
+    display: flex; justify-content: center; gap: 48px;
+    margin-top: 64px; flex-wrap: wrap;
+  }
+
+  .contact-item {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+
+  .contact-icon {
+    width: 48px; height: 48px; border-radius: 10px;
+    background: rgba(212,132,10,0.12);
+    border: 1px solid rgba(212,132,10,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; color: var(--ore-light);
+    margin-bottom: 4px;
+  }
+
+  .contact-label { font-size: 0.72rem; color: var(--iron); letter-spacing: 1px; text-transform: uppercase; }
+  .contact-val { font-size: 0.9rem; color: var(--snow); font-weight: 600; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--stone);
+    border-top: 1px solid var(--steel);
+    padding: 32px 80px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .footer-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem; letter-spacing: 3px; color: var(--ore);
+  }
+
+  .footer-copy { font-size: 0.78rem; color: var(--iron); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 20px var(--ore-glow); }
+    50%       { box-shadow: 0 0 50px rgba(212,132,10,0.4); }
+  }
+
+  @keyframes counter {
+    from { opacity: 0; transform: scale(0.8); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity .7s, transform .7s;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity .7s, transform .7s;
+  }
+
+  .reveal-left.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity .7s, transform .7s;
+  }
+
+  .reveal-right.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* staggered children */
+  .stagger > * { opacity: 0; transform: translateY(20px); }
+
+  /* ore line separator */
+  .ore-line {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--ore), var(--ore-light));
+    border-radius: 2px;
+    margin: 16px 0 32px;
+  }
+
+  /* background particle dots */
+  .dots-bg {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  }
+
+  .dot {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--ore);
+    border-radius: 50%;
+    opacity: 0.3;
+  }
+
+  /* ─── Scrollbar ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--rock); }
+  ::-webkit-scrollbar-thumb { background: var(--steel); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ore); }
+
+  /* ─── Progress bar (scroll) ─── */
+  #progress-bar {
+    position: fixed; top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--ore), var(--ore-light));
+    z-index: 2000;
+    transition: width .1s;
+    box-shadow: 0 0 8px var(--ore);
+  }
+
+  /* ─── HAMBURGER MENU ─── */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 6px;
+    background: none;
+    border: none;
+    z-index: 1100;
+  }
+
+  .hamburger span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--snow);
+    border-radius: 2px;
+    transition: all .3s;
+  }
+
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 64px; left: 0; right: 0;
+    background: rgba(14,17,23,0.98);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--steel);
+    z-index: 999;
+    flex-direction: column;
+    padding: 24px 24px 32px;
+    gap: 0;
+  }
+
+  .mobile-menu.open { display: flex; }
+
+  .mobile-menu a {
+    color: var(--silver);
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--steel);
+    transition: color .2s;
+  }
+
+  .mobile-menu a:last-child { border-bottom: none; }
+  .mobile-menu a:hover { color: var(--ore-light); }
+
+  .mobile-menu .nav-cta-mobile {
+    margin-top: 20px;
+    background: var(--ore);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 6px;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: center;
+    transition: background .2s;
+  }
+
+  .mobile-menu .nav-cta-mobile:hover { background: var(--ore-light); }
+
+  /* ═══════════════════════════════════════
+     RESPONSIVE — TABLET (≤ 1024px)
+  ═══════════════════════════════════════ */
+  @media (max-width: 1024px) {
+    nav { padding: 0 24px; }
+
+    .nav-links { gap: 20px; }
+    .nav-links a { font-size: 0.78rem; }
+    .nav-cta { padding: 7px 16px; font-size: 0.78rem; }
+
+    #hero { padding: 100px 40px 60px; }
+
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+
+    .hero-screen { animation: fadeUp .9s .6s forwards; }
+
+    .hero-title { font-size: clamp(3.5rem, 9vw, 6rem); }
+
+    #problema { padding: 80px 40px; }
+    .pain-grid { grid-template-columns: repeat(2,1fr); }
+
+    #modulos { padding: 80px 40px; }
+    .modules-grid { grid-template-columns: repeat(2,1fr); }
+
+    #qr-feature { padding: 80px 40px; }
+    .feature-grid { gap: 48px; }
+
+    #stats { padding: 80px 40px; }
+    .big-stats { grid-template-columns: repeat(2,1fr); gap: 24px; }
+
+    #compliance { padding: 80px 40px; }
+    .compliance-inner { gap: 48px; }
+
+    #pricing { padding: 80px 40px; }
+    .pricing-grid { grid-template-columns: 1fr; max-width: 480px; }
+
+    #cta { padding: 80px 40px; }
+
+    footer { padding: 24px 40px; }
+  }
+
+  /* ═══════════════════════════════════════
+     RESPONSIVE — MOBILE (≤ 768px)
+  ═══════════════════════════════════════ */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+
+    .nav-links { display: none; }
+    .nav-cta { display: none; }
+    .hamburger { display: flex; }
+
+    section { min-height: auto; padding-top: 80px; padding-bottom: 60px; }
+
+    #hero { padding: 90px 20px 60px; }
+
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .hero-eyebrow { font-size: 0.65rem; letter-spacing: 2px; }
+    .hero-title { font-size: clamp(3rem, 12vw, 5rem); }
+    .hero-sub { font-size: 1rem; }
+    .hero-btns { flex-direction: column; }
+    .btn-primary, .btn-outline { width: 100%; text-align: center; justify-content: center; }
+
+    /* hide screen mockup on very small screens, show simplified */
+    .screen-content { grid-template-columns: 1fr 1fr; gap: 8px; padding: 16px; }
+    .mini-stat { padding: 12px; }
+    .mini-stat-val { font-size: 1.4rem; }
+    .screen-url { display: none; }
+
+    #problema { padding: 60px 20px; }
+    .pain-grid { grid-template-columns: 1fr; gap: 16px; margin-top: 40px; }
+    .pain-card { padding: 24px 20px; }
+
+    #modulos { padding: 60px 20px; }
+    .modules-grid { grid-template-columns: 1fr; gap: 16px; }
+    .module-card { padding: 28px 22px; }
+    .modules-header { margin-bottom: 40px; }
+
+    #qr-feature { padding: 60px 20px; }
+    .feature-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .phone-mockup { order: -1; }
+    .phone-shell { width: 220px; }
+    .phone-inner { min-height: 380px; }
+
+    .feature-list { gap: 12px; }
+    .feature-item { padding: 16px; }
+
+    #stats { padding: 60px 20px; }
+    .big-stats { grid-template-columns: repeat(2,1fr); gap: 16px; margin-top: 40px; }
+    .big-stat { padding: 28px 16px; }
+    .big-stat-num { font-size: 3.2rem; }
+
+    #compliance { padding: 60px 20px; }
+    .compliance-inner {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .compliance-item { padding: 14px 16px; }
+
+    .alert-row { flex-wrap: wrap; gap: 8px; }
+    .alert-days { width: 100%; text-align: right; font-size: 0.68rem; }
+
+    #pricing { padding: 60px 20px; }
+    .pricing-grid { grid-template-columns: 1fr; max-width: 100%; gap: 20px; }
+    .price-card { padding: 28px 24px; }
+
+    #cta { padding: 60px 20px; }
+    .cta-title { font-size: clamp(2.5rem, 10vw, 4.5rem); }
+    .cta-btns { flex-direction: column; align-items: stretch; }
+    .cta-btns button { width: 100%; text-align: center; }
+    .contact-grid { gap: 28px; }
+
+    footer {
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+      padding: 24px 20px;
+    }
+
+    .section-title { font-size: clamp(2.2rem, 9vw, 3.5rem); }
+  }
+
+  /* ═══════════════════════════════════════
+     RESPONSIVE — SMALL MOBILE (≤ 400px)
+  ═══════════════════════════════════════ */
+  @media (max-width: 400px) {
+    .hero-title { font-size: 2.8rem; }
+    .big-stats { grid-template-columns: 1fr 1fr; }
+    .big-stat-num { font-size: 2.6rem; }
+    .screen-content { grid-template-columns: 1fr 1fr; }
+    .phone-shell { width: 200px; }
+    .contact-grid { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar" style="width:0%"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 28 28" fill="none">
+      <polygon points="14,2 26,24 2,24" fill="none" stroke="#F5A623" stroke-width="2"/>
+      <polygon points="14,8 21,22 7,22" fill="rgba(212,132,10,0.3)" stroke="#D4840A" stroke-width="1"/>
+    </svg>
+    CRM MINERÍA
+  </div>
+  <ul class="nav-links">
+    <li><a href="#problema">Problema</a></li>
+    <li><a href="#modulos">Módulos</a></li>
+    <li><a href="#qr-feature">QR</a></li>
+    <li><a href="#compliance">Cumplimiento</a></li>
+    <li><a href="#pricing">Precios</a></li>
+  </ul>
+  <button class="nav-cta" onclick="scrollToSection('cta')">Solicitar Demo</button>
+  <button class="hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#problema" onclick="closeMobileMenu()">Problema</a>
+  <a href="#modulos" onclick="closeMobileMenu()">Módulos</a>
+  <a href="#qr-feature" onclick="closeMobileMenu()">QR</a>
+  <a href="#compliance" onclick="closeMobileMenu()">Cumplimiento</a>
+  <a href="#pricing" onclick="closeMobileMenu()">Precios</a>
+  <button class="nav-cta-mobile" onclick="closeMobileMenu();scrollToSection('cta')">Solicitar Demo →</button>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden">
+    <div style="position:absolute;right:-200px;top:-100px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(212,132,10,0.07) 0%,transparent 70%)"></div>
+    <div style="position:absolute;left:-100px;bottom:-150px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(212,132,10,0.05) 0%,transparent 70%)"></div>
+  </div>
+
+  <div class="hero-grid">
+    <div>
+      <p class="hero-eyebrow">// Sistema de Gestión para Contratistas Mineros</p>
+      <h1 class="hero-title">
+        CONTROL<br>
+        TOTAL DE<br>
+        <span>SU FAENA</span>
+      </h1>
+      <p class="hero-sub">
+        El CRM diseñado específicamente para empresas contratistas de la industria minera. Gestione trabajadores, EPPs, certificados y cumplimiento normativo desde un solo lugar.
+      </p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="scrollToSection('cta')">Solicitar Demo →</button>
+        <button class="btn-outline" onclick="scrollToSection('modulos')">Ver Módulos</button>
+      </div>
+    </div>
+
+    <div class="hero-screen">
+      <div class="screen-wrap">
+        <div class="screen-bar">
+          <div class="screen-dot d1"></div>
+          <div class="screen-dot d2"></div>
+          <div class="screen-dot d3"></div>
+          <div class="screen-url">crm-mineria.cl/dashboard</div>
+        </div>
+        <div class="screen-content">
+          <div class="mini-stat">
+            <div class="mini-stat-icon ic-amber">👷</div>
+            <div class="mini-stat-val">247</div>
+            <div class="mini-stat-lbl">Trabajadores Activos</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-icon ic-green">✅</div>
+            <div class="mini-stat-val">94%</div>
+            <div class="mini-stat-lbl">Cumplimiento Normativo</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-icon ic-blue">📋</div>
+            <div class="mini-stat-val">1.2K</div>
+            <div class="mini-stat-lbl">Certificados Vigentes</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-icon ic-red">⚠️</div>
+            <div class="mini-stat-val">8</div>
+            <div class="mini-stat-lbl">Alertas de Vencimiento</div>
+          </div>
+
+          <div class="screen-table">
+            <div class="screen-table-head">
+              <span>Trabajador</span>
+              <span>EPP</span>
+              <span>Cert.</span>
+              <span>Estado</span>
+            </div>
+            <div class="screen-table-row">
+              <span class="row-name">J. González</span>
+              <span>OK</span>
+              <span>3/3</span>
+              <span><span class="badge-ok">Apto</span></span>
+            </div>
+            <div class="screen-table-row">
+              <span class="row-name">M. Herrera</span>
+              <span>OK</span>
+              <span>2/3</span>
+              <span><span class="badge-warn">Revisar</span></span>
+            </div>
+            <div class="screen-table-row">
+              <span class="row-name">P. Soto</span>
+              <span>⚠️</span>
+              <span>1/3</span>
+              <span><span class="badge-err">No Apto</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section id="problema">
+  <div style="max-width:1200px;margin:0 auto;text-align:center" class="reveal">
+    <p class="section-label">// El Problema</p>
+    <h2 class="section-title">¿QUÉ PASA SIN<br>UN SISTEMA?</h2>
+    <div class="ore-line" style="margin:16px auto 0"></div>
+    <p class="section-sub" style="margin:0 auto">
+      Las empresas contratistas mineras enfrentan desafíos críticos de documentación y cumplimiento que pueden costar multas millonarias o suspensiones de faena.
+    </p>
+  </div>
+
+  <div class="pain-grid stagger" id="pain-grid">
+    <div class="pain-card">
+      <div class="pain-icon">📂</div>
+      <div class="pain-title">Documentación Dispersa</div>
+      <div class="pain-desc">Certificados en carpetas físicas, hojas de Excel desactualizadas, información de trabajadores perdida. Imposible auditar en tiempo real.</div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-icon">⏰</div>
+      <div class="pain-title">Vencimientos sin Control</div>
+      <div class="pain-desc">EPPs entregados hace meses sin registro. Certificados vencidos que nadie detecta hasta que llega la fiscalización y ya es demasiado tarde.</div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-icon">🚧</div>
+      <div class="pain-title">Paradas de Faena</div>
+      <div class="pain-desc">Una fiscalización de SERNAGEOMIN puede paralizar toda la operación si los documentos de los trabajadores no están en orden y disponibles.</div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-icon">💸</div>
+      <div class="pain-title">Multas y Sanciones</div>
+      <div class="pain-desc">Las multas por incumplimiento del D.S. 132 pueden llegar a cientos de UTM. Sin sistema, el error humano es inevitable.</div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-icon">🔄</div>
+      <div class="pain-title">Rotación de Personal</div>
+      <div class="pain-desc">Alta rotación en minería significa documentar decenas de nuevos trabajadores cada mes. Sin automatización, el proceso es lento y propenso a errores.</div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-icon">📊</div>
+      <div class="pain-title">Sin Visibilidad Gerencial</div>
+      <div class="pain-desc">Los gerentes no saben el estado real de cumplimiento hasta que alguien los llama. No hay dashboard, no hay alertas, no hay control.</div>
+    </div>
+  </div>
+</section>
+
+<!-- MÓDULOS -->
+<section id="modulos">
+  <div class="modules-header reveal">
+    <p class="section-label">// La Solución</p>
+    <h2 class="section-title">TODO LO QUE<br>NECESITA</h2>
+    <div class="ore-line" style="margin:16px auto 0"></div>
+    <p class="section-sub" style="margin:0 auto">
+      Seis módulos especializados para la industria minera, diseñados para cumplir con la normativa chilena vigente.
+    </p>
+  </div>
+
+  <div class="modules-grid stagger" id="modules-grid">
+    <div class="module-card">
+      <div class="module-num">01</div>
+      <div class="module-icon-wrap ic-amber">👷</div>
+      <div class="module-title">Gestión de Trabajadores</div>
+      <div class="module-desc">Ficha completa de cada trabajador con RUT, cargo, área, estado de cumplimiento global y perfil QR público escaneable en terreno.</div>
+      <div class="module-tags">
+        <span class="tag">RUT Validado</span>
+        <span class="tag">Perfiles QR</span>
+        <span class="tag">Búsqueda</span>
+        <span class="tag">Estado Global</span>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="module-num">02</div>
+      <div class="module-icon-wrap ic-blue">🦺</div>
+      <div class="module-title">EPPs — Equipos de Protección</div>
+      <div class="module-desc">Registro y trazabilidad de entregas de EPPs por trabajador. Historial completo, fechas de entrega y control de stock por área.</div>
+      <div class="module-tags">
+        <span class="tag">Historial Entregas</span>
+        <span class="tag">Por Área</span>
+        <span class="tag">Trazabilidad</span>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="module-num">03</div>
+      <div class="module-icon-wrap ic-green">📜</div>
+      <div class="module-title">Certificados y Licencias</div>
+      <div class="module-desc">Control de vencimientos de certificados con alertas automáticas. Vista consolidada por empresa y detallada por trabajador.</div>
+      <div class="module-tags">
+        <span class="tag">Alertas Vencimiento</span>
+        <span class="tag">Vista Empresa</span>
+        <span class="tag">Estados</span>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="module-num">04</div>
+      <div class="module-icon-wrap ic-purple">🎓</div>
+      <div class="module-title">Cursos y Capacitaciones</div>
+      <div class="module-desc">Catálogo de cursos de la empresa, asignación a trabajadores, seguimiento de horas y registro de aprobación por trabajador.</div>
+      <div class="module-tags">
+        <span class="tag">Catálogo Cursos</span>
+        <span class="tag">Asignación</span>
+        <span class="tag">Horas</span>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="module-num">05</div>
+      <div class="module-icon-wrap ic-red">🛡️</div>
+      <div class="module-title">IRL — Instrucciones de Riesgo</div>
+      <div class="module-desc">Gestión de Instrucciones de Riesgo Laboral generales y específicas por trabajador. Control de vigencias y cumplimiento del D.S. 132.</div>
+      <div class="module-tags">
+        <span class="tag">IRL Generales</span>
+        <span class="tag">IRL Específicas</span>
+        <span class="tag">D.S. 132</span>
+      </div>
+    </div>
+
+    <div class="module-card">
+      <div class="module-num">06</div>
+      <div class="module-icon-wrap ic-teal">🗂️</div>
+      <div class="module-title">Áreas de Trabajo</div>
+      <div class="module-desc">Define áreas con requisitos específicos de EPPs, certificados y cursos. El sistema valida automáticamente si cada trabajador cumple para su área.</div>
+      <div class="module-tags">
+        <span class="tag">Requisitos por Área</span>
+        <span class="tag">Validación Auto</span>
+        <span class="tag">Cumplimiento</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QR FEATURE -->
+<section id="qr-feature">
+  <div class="feature-grid">
+    <div class="reveal-left">
+      <p class="section-label">// Tecnología QR</p>
+      <h2 class="section-title">VERIFICACIÓN<br>INSTANTÁNEA<br><span style="color:var(--ore-light)">EN TERRENO</span></h2>
+      <div class="ore-line"></div>
+      <p class="section-sub">Cada trabajador tiene un perfil QR único. Escanéalo con cualquier smartphone y accede a toda su documentación en segundos.</p>
+
+      <ul class="feature-list">
+        <li class="feature-item">
+          <div class="feature-check">✓</div>
+          <div class="feature-text">
+            <strong>Sin app, sin login</strong>
+            <span>El fiscalizador escanea y ve toda la información del trabajador sin necesidad de credenciales ni descargas.</span>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-check">✓</div>
+          <div class="feature-text">
+            <strong>Certificados en tiempo real</strong>
+            <span>Estado actual de certificados, EPPs y cursos con indicadores visuales de vigencia actualizados al momento.</span>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-check">✓</div>
+          <div class="feature-text">
+            <strong>Respaldo ante SERNAGEOMIN</strong>
+            <span>Documenta que el trabajador tenía toda su documentación en orden al momento de ingresar a la faena.</span>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-check">✓</div>
+          <div class="feature-text">
+            <strong>Acceso offline adaptable</strong>
+            <span>Diseño optimizado para conexiones lentas, ideal para faenas en zonas con baja conectividad.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="reveal-right">
+      <div class="phone-mockup">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--silver);letter-spacing:2px;text-align:center;margin-bottom:8px;opacity:0.6">ESCANEAR QR → VER PERFIL</div>
+        <div class="phone-shell">
+          <div class="phone-inner">
+            <div class="phone-header">
+              <div class="phone-avatar">JG</div>
+              <div class="phone-name">Juan González Riquelme</div>
+              <div class="phone-role">Operador Maquinaria Pesada · Área Norte</div>
+            </div>
+            <div class="phone-sections">
+              <div class="phone-section">
+                <div class="phone-section-head">
+                  🦺 EPPs
+                </div>
+                <div class="phone-section-body">
+                  <div class="phone-cert">
+                    <span class="phone-cert-name">Casco de Seguridad</span>
+                    <span class="badge-ok">Vigente</span>
+                  </div>
+                  <div class="phone-cert">
+                    <span class="phone-cert-name">Arnés Anticaída</span>
+                    <span class="badge-ok">Vigente</span>
+                  </div>
+                  <div class="phone-cert">
+                    <span class="phone-cert-name">Respirador P100</span>
+                    <span class="badge-warn">Revisar</span>
+                  </div>
+                </div>
+              </div>
+              <div class="phone-section">
+                <div class="phone-section-head">
+                  📜 Certificados
+                </div>
+                <div class="phone-section-body">
+                  <div class="phone-cert">
+                    <span class="phone-cert-name">Operación Grúa</span>
+                    <span class="badge-ok">Vigente</span>
+                  </div>
+                  <div class="phone-cert">
+                    <span class="phone-cert-name">Primeros Auxilios</span>
+                    <span class="badge-ok">Vigente</span>
+                  </div>
+                  <div class="phone-cert">
+                    <span class="phone-cert-name">Manejo Defensivo</span>
+                    <span class="badge-err">Vencido</span>
+                  </div>
+                </div>
+              </div>
+              <div class="phone-section">
+                <div class="phone-section-head">
+                  🛡️ IRL
+                </div>
+                <div class="phone-section-body">
+                  <div class="phone-cert">
+                    <span class="phone-cert-name">IRL General N°1</span>
+                    <span class="badge-ok">Vigente</span>
+                  </div>
+                  <div class="phone-cert">
+                    <span class="phone-cert-name">IRL Específica</span>
+                    <span class="badge-ok">Vigente</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:0.72rem;color:var(--iron);text-align:center;margin-top:4px">Vista pública — sin login requerido</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-inner">
+    <div class="reveal">
+      <p class="section-label">// Impacto Real</p>
+      <h2 class="section-title">NÚMEROS QUE<br>IMPORTAN</h2>
+      <div class="ore-line" style="margin:16px auto 0"></div>
+    </div>
+    <div class="big-stats reveal" id="big-stats">
+      <div class="big-stat">
+        <div class="big-stat-num" data-target="90">0%</div>
+        <div class="big-stat-lbl">Reducción de Errores</div>
+        <div class="big-stat-sub">en gestión documental</div>
+      </div>
+      <div class="big-stat">
+        <div class="big-stat-num" data-target="15" data-suffix="min">0</div>
+        <div class="big-stat-lbl">Tiempo de Auditoría</div>
+        <div class="big-stat-sub">vs. horas con papel</div>
+      </div>
+      <div class="big-stat">
+        <div class="big-stat-num" data-target="100">0%</div>
+        <div class="big-stat-lbl">Trazabilidad</div>
+        <div class="big-stat-sub">de EPPs y certificados</div>
+      </div>
+      <div class="big-stat">
+        <div class="big-stat-num" data-target="0">∞</div>
+        <div class="big-stat-lbl">Multas Evitadas</div>
+        <div class="big-stat-sub">con alertas anticipadas</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPLIANCE -->
+<section id="compliance">
+  <div class="compliance-inner">
+    <div class="reveal-left">
+      <p class="section-label">// Normativa</p>
+      <h2 class="section-title">DISEÑADO PARA<br>CUMPLIR LA<br><span style="color:var(--ore-light)">LEY CHILENA</span></h2>
+      <div class="ore-line"></div>
+      <p class="section-sub">CRM Minería fue construido siguiendo los requisitos específicos del marco regulatorio minero chileno.</p>
+
+      <div class="compliance-list">
+        <div class="compliance-item">
+          <div class="compliance-icon">⚖️</div>
+          <div class="compliance-text">
+            <strong>D.S. N° 132 — Reglamento de Seguridad Minera</strong>
+            Control de IRL generales y específicas, registro de EPPs y cumplimiento por área de trabajo.
+          </div>
+        </div>
+        <div class="compliance-item">
+          <div class="compliance-icon">🏥</div>
+          <div class="compliance-text">
+            <strong>Ley 16.744 — Accidentes del Trabajo</strong>
+            Trazabilidad completa de entrega de EPPs y capacitaciones para respaldo ante organismos administradores.
+          </div>
+        </div>
+        <div class="compliance-item">
+          <div class="compliance-icon">🏛️</div>
+          <div class="compliance-text">
+            <strong>SERNAGEOMIN — Fiscalizaciones</strong>
+            Toda la documentación disponible de forma instantánea vía QR para responder cualquier fiscalización en terreno.
+          </div>
+        </div>
+        <div class="compliance-item">
+          <div class="compliance-icon">📋</div>
+          <div class="compliance-text">
+            <strong>Código del Trabajo — Contratos y Subcontratación</strong>
+            Gestión multi-empresa ideal para modelos de subcontratación con visibilidad total de cada contratista.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal-right">
+      <div class="alert-dashboard">
+        <div class="alert-dash-head">
+          🔔 Centro de Alertas — Tiempo Real
+        </div>
+        <div class="alert-dash-body">
+          <div class="alert-row">
+            <div class="alert-dot" style="background:#E53E3E"></div>
+            <div class="alert-content">
+              <div>Certificado Operación Grúa vencido</div>
+              <div class="alert-sub">Pedro Soto · Área Mina Sur</div>
+            </div>
+            <div class="alert-days" style="color:#FC8181">Hace 3 días</div>
+          </div>
+          <div class="alert-row">
+            <div class="alert-dot" style="background:#ED8936"></div>
+            <div class="alert-content">
+              <div>EPP Respirador próximo a vencer</div>
+              <div class="alert-sub">Juan González · Área Norte</div>
+            </div>
+            <div class="alert-days" style="color:#F6AD55">En 7 días</div>
+          </div>
+          <div class="alert-row">
+            <div class="alert-dot" style="background:#ED8936"></div>
+            <div class="alert-content">
+              <div>IRL General N°2 por renovar</div>
+              <div class="alert-sub">3 trabajadores afectados</div>
+            </div>
+            <div class="alert-days" style="color:#F6AD55">En 14 días</div>
+          </div>
+          <div class="alert-row">
+            <div class="alert-dot" style="background:#F6E05E"></div>
+            <div class="alert-content">
+              <div>Curso Manejo Defensivo sin completar</div>
+              <div class="alert-sub">María Herrera · Área Sur</div>
+            </div>
+            <div class="alert-days" style="color:#FAF089">En 21 días</div>
+          </div>
+          <div class="alert-row">
+            <div class="alert-dot" style="background:#68D391"></div>
+            <div class="alert-content">
+              <div>5 trabajadores en cumplimiento total</div>
+              <div class="alert-sub">Turno A — Sin observaciones</div>
+            </div>
+            <div class="alert-days" style="color:#68D391">✓ OK</div>
+          </div>
+
+          <div style="margin-top:16px;padding:16px;background:var(--stone);border-radius:8px;border:1px solid var(--steel)">
+            <div style="font-size:0.7rem;color:var(--ore);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Cumplimiento General</div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="flex:1;height:8px;background:var(--slate);border-radius:4px;overflow:hidden">
+                <div id="progress-fill" style="height:100%;width:0%;background:linear-gradient(90deg,var(--ore),var(--ore-light));border-radius:4px;transition:width 2s ease"></div>
+              </div>
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--ore-light)">94%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div style="text-align:center;max-width:700px;margin:0 auto" class="reveal">
+    <p class="section-label">// Planes</p>
+    <h2 class="section-title">INVERSIÓN<br>INTELIGENTE</h2>
+    <div class="ore-line" style="margin:16px auto 0"></div>
+    <p class="section-sub" style="margin:0 auto">Una fracción del costo de una sola multa. Precios adaptados a la realidad de las empresas contratistas.</p>
+  </div>
+
+  <div class="pricing-grid reveal" id="pricing-grid">
+    <div class="price-card">
+      <div class="price-plan">Starter</div>
+      <div class="price-amount">A la medida</div>
+      <div class="price-period">precio según tamaño de empresa</div>
+      <ul class="price-features">
+        <li>Hasta 50 trabajadores</li>
+        <li>1 empresa / contratista</li>
+        <li>Módulo Trabajadores</li>
+        <li>Módulo EPPs</li>
+        <li>Módulo Certificados</li>
+        <li>Perfiles QR</li>
+        <li class="locked">Módulo Cursos</li>
+        <li class="locked">Módulo IRL</li>
+        <li class="locked">Módulo Áreas</li>
+      </ul>
+      <button class="price-btn price-btn-outline" onclick="scrollToSection('cta')">Consultar Precio</button>
+    </div>
+
+    <div class="price-card featured">
+      <div class="featured-badge">Más Popular</div>
+      <div class="price-plan">Professional</div>
+      <div class="price-amount">A la medida</div>
+      <div class="price-period">precio según tamaño de empresa</div>
+      <ul class="price-features">
+        <li>Trabajadores ilimitados</li>
+        <li>Múltiples empresas</li>
+        <li>Todos los módulos activos</li>
+        <li>Perfiles QR para todos</li>
+        <li>Módulo IRL completo</li>
+        <li>Módulo Áreas y Requisitos</li>
+        <li>Gestión de usuarios</li>
+        <li>Soporte prioritario</li>
+      </ul>
+      <button class="price-btn price-btn-solid" onclick="scrollToSection('cta')">Solicitar Demo</button>
+    </div>
+
+    <div class="price-card">
+      <div class="price-plan">Enterprise</div>
+      <div class="price-amount">Personalizado</div>
+      <div class="price-period">para grandes contratistas</div>
+      <ul class="price-features">
+        <li>Todo en Professional</li>
+        <li>Instalación en servidor propio</li>
+        <li>Integración con sistemas ERP</li>
+        <li>Capacitación en sitio</li>
+        <li>SLA garantizado</li>
+        <li>Desarrollos a medida</li>
+        <li>Soporte 24/7</li>
+        <li>Multi-faena / Multi-region</li>
+      </ul>
+      <button class="price-btn price-btn-outline" onclick="scrollToSection('cta')">Contactar</button>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-inner reveal">
+    <p class="section-label" style="text-align:center">// Próximo Paso</p>
+    <h2 class="cta-title">
+      TRANSFORME SU<br>
+      <span>GESTIÓN HOY</span>
+    </h2>
+    <p class="cta-sub">
+      Solicite una demo personalizada. Le mostramos cómo CRM Minería se adapta a su empresa contratista en menos de 30 minutos.
+    </p>
+    <div class="cta-btns">
+      <button class="btn-primary" style="font-size:1rem;padding:16px 48px">Solicitar Demo Gratuita →</button>
+      <button class="btn-outline" style="font-size:1rem;padding:16px 48px">Ver Precios</button>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-item">
+        <div class="contact-icon">📱</div>
+        <div class="contact-label">WhatsApp</div>
+        <div class="contact-val">+56 9 XXXX XXXX</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div class="contact-label">Email</div>
+        <div class="contact-val">contacto@crm-mineria.cl</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🌐</div>
+        <div class="contact-label">Web</div>
+        <div class="contact-val">crm-mineria.cl</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">⛰ CRM MINERÍA</div>
+  <div class="footer-copy">Sistema de Gestión para Contratistas Mineros · Chile 2025</div>
+  <div style="font-size:0.72rem;color:var(--iron)">Desarrollado en Chile 🇨🇱</div>
+</footer>
+
+<script>
+  // ─── Hamburger menu ───
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  });
+
+  function closeMobileMenu() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // Close menu on outside click
+  document.addEventListener('click', (e) => {
+    if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
+      closeMobileMenu();
+    }
+  });
+
+  // ─── Scroll progress bar ───
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = (scrolled / total) * 100;
+    document.getElementById('progress-bar').style.width = pct + '%';
+  });
+
+  // ─── Smooth scroll ───
+  function scrollToSection(id) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ─── Intersection Observer for reveal ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+
+  // ─── Stagger children ───
+  const staggerObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const children = entry.target.children;
+        Array.from(children).forEach((child, i) => {
+          setTimeout(() => {
+            child.style.opacity = '1';
+            child.style.transform = 'translateY(0)';
+            child.style.transition = 'opacity .5s, transform .5s';
+          }, i * 100);
+        });
+        staggerObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.stagger').forEach(el => staggerObs.observe(el));
+
+  // ─── Counter animation ───
+  const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const stats = entry.target.querySelectorAll('[data-target]');
+        stats.forEach(stat => {
+          const target = parseInt(stat.dataset.target);
+          const suffix = stat.dataset.suffix || '%';
+          if (target === 0) return; // Skip the ∞
+          let current = 0;
+          const inc = Math.ceil(target / 60);
+          const timer = setInterval(() => {
+            current = Math.min(current + inc, target);
+            stat.textContent = current + suffix;
+            if (current >= target) clearInterval(timer);
+          }, 20);
+        });
+        counterObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  const bigStats = document.getElementById('big-stats');
+  if (bigStats) counterObs.observe(bigStats);
+
+  // ─── Progress bar fill animation ───
+  const complianceObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        document.getElementById('progress-fill').style.width = '94%';
+        complianceObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  const fill = document.getElementById('progress-fill');
+  if (fill) complianceObs.observe(fill);
+
+  // ─── Nav active link ───
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 100) current = sec.id;
+    });
+    navLinks.forEach(link => {
+      link.style.color = link.getAttribute('href') === '#' + current ? 'var(--ore-light)' : '';
+    });
+  });
+
+  // ─── Particle dots background ───
+  function createDots(container, count) {
+    for (let i = 0; i < count; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'dot';
+      dot.style.left = Math.random() * 100 + '%';
+      dot.style.top = Math.random() * 100 + '%';
+      dot.style.opacity = (Math.random() * 0.15 + 0.05).toString();
+      dot.style.width = dot.style.height = (Math.random() * 2 + 1) + 'px';
+      container.appendChild(dot);
+    }
+  }
+
+  document.querySelectorAll('.dots-bg').forEach(el => createDots(el, 60));
+</script>
+</body>
+</html>
